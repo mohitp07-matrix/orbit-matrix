@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit - Your Academic Universe</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080810;
+            --surface: #0f0f1a;
+            --surface2: #151525;
+            --accent: #6c63ff;
+            --accent-hover: #5a52d5;
+            --accent2: #a78bfa;
+            --accent3: #38bdf8;
+            --text: #e8e8f0;
+            --muted: #8888aa;
+            --faint: #44445a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --font-main: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --border: #1e1e35;
+            --radius-card: 12px;
+            --radius-btn: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Layout */
+        #sidebar {
+            width: 220px;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            padding: 32px;
+            animation: pageFadeIn 0.4s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+            padding-bottom: 100px;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes pageFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-weight: 700; }
+        h1 { font-size: 28px; margin-bottom: 24px; }
+        h2 { font-size: 20px; margin-bottom: 16px; }
+        h3 { font-size: 16px; margin-bottom: 12px; }
+        .text-muted { color: var(--muted); }
+        .text-mono { font-family: var(--font-mono); }
+        
+        /* UI Elements */
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 24px;
+        }
+
+        .btn {
+            background-color: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 10px 16px;
+            font-family: var(--font-main);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover { background-color: var(--border); }
+        
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+
+        .btn-danger { background-color: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: var(--danger); }
+        .btn-danger:hover { background-color: rgba(239, 68, 68, 0.2); }
+
+        input, select, textarea {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: var(--radius-btn);
+            font-family: var(--font-main);
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+        /* Grid specific */
+        .grid { display: grid; gap: 24px; }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .flex { display: flex; gap: 16px; }
+        .flex-col { flex-direction: column; }
+        .justify-between { justify-content: space-between; }
+        .align-center { align-items: center; }
+
+        /* Sidebar Styles */
+        .logo {
+            padding: 24px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo span { font-size: 12px; color: var(--accent2); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+        .nav-items { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: var(--radius-btn);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+        .nav-item:hover { color: var(--text); background-color: var(--surface2); }
+        .nav-item.active { background-color: rgba(108, 99, 255, 0.1); color: var(--accent); }
+
+        .user-bar {
+            padding: 20px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: white; flex-shrink: 0;
+        }
+        .user-info { display: flex; flex-direction: column; overflow: hidden; }
+        .user-name { font-weight: 600; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+        .user-level { font-size: 12px; color: var(--accent2); }
+        .save-indicator { font-size: 10px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 4px;}
+        .save-dot { width: 6px; height: 6px; border-radius: 50%; background-color: var(--success); }
+        .save-dot.unsaved { background-color: var(--warning); }
+
+        /* Dashboard Styles */
+        .stat-card { text-align: center; padding: 20px; }
+        .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600;}
+        .stat-value { font-size: 28px; font-weight: 700; }
+        
+        .xp-bar-container { background: var(--surface2); height: 12px; border-radius: 6px; margin: 16px 0; overflow: hidden; border: 1px solid var(--border); }
+        .xp-bar-fill { background-color: var(--accent); height: 100%; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; box-shadow: 0 0 10px var(--accent); }
+
+        .mission-item {
+            background-color: var(--bg); border: 1px solid var(--border); padding: 16px; border-radius: var(--radius-btn);
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s;
+        }
+        .mission-item:hover { border-color: var(--accent); background-color: var(--surface2); }
+        .mission-item.completed { opacity: 0.5; text-decoration: line-through; pointer-events: none; border-color: var(--border); background-color: var(--bg); }
+        .mission-xp { color: var(--accent2); font-family: var(--font-mono); font-weight: 700; font-size: 14px; }
+
+        .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .badge-item {
+            padding: 12px; border-radius: var(--radius-btn); text-align: center; border: 1px solid var(--border); background: var(--bg);
+            opacity: 0.4; filter: grayscale(1); transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 4px;
+        }
+        .badge-item.earned { opacity: 1; filter: none; border-color: var(--accent); box-shadow: 0 4px 12px rgba(108, 99, 255, 0.1); background: var(--surface2); }
+        .badge-icon { font-size: 24px; }
+        .badge-name { font-size: 12px; font-weight: 600; }
+
+        .assignment-item {
+            padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-btn); background-color: var(--bg);
+            border-left-width: 4px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .priority-high { border-left-color: var(--danger); }
+        .priority-medium { border-left-color: var(--warning); }
+        .priority-low { border-left-color: var(--success); }
+
+        /* Classes */
+        .class-card { cursor: pointer; transition: 0.2s; position: relative; }
+        .class-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .quiz-active-badge { position: absolute; top: 16px; right: 16px; background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .pulse-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tab { padding: 12px 24px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 600; }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: pageFadeIn 0.3s ease forwards; }
+
+        /* To-Do List */
+        .todo-filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .todo-filter { padding: 6px 16px; border-radius: 20px; background: var(--surface2); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); transition: 0.2s; }
+        .todo-filter.active { background: rgba(108, 99, 255, 0.1); color: var(--accent); border-color: var(--accent); }
+
+        .todo-item { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-btn); margin-bottom: 8px; border-left-width: 4px; transition: 0.2s; }
+        .todo-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+        .todo-details { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .todo-title { font-weight: 600; font-size: 16px; }
+        .todo-meta { display: flex; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; }
+        .todo-tag { padding: 2px 8px; border-radius: 4px; background: var(--surface2); font-weight: 600; }
+        .todo-item.completed { opacity: 0.6; }
+        .todo-item.completed .todo-title { text-decoration: line-through; }
+        .overdue { color: var(--danger); font-weight: 700; }
+        .todo-delete { cursor: pointer; color: var(--faint); padding: 8px; border-radius: 4px; transition: 0.2s; border: none; background: transparent; }
+        .todo-delete:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+        #addTaskForm { background: var(--surface2); padding: 24px; border-radius: var(--radius-card); margin-bottom: 24px; border: 1px solid var(--border); display: none; }
+        #addTaskForm.active { display: block; animation: pageFadeIn 0.3s; }
+
+        /* Studio */
+        .studio-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: calc(100vh - 150px); }
+        .studio-left { display: flex; flex-direction: column; gap: 16px; }
+        .studio-textarea { flex: 1; resize: none; border-radius: var(--radius-card); padding: 20px; font-size: 15px; }
+        
+        .studio-right { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); display: flex; flex-direction: column; overflow: hidden; }
+        .studio-output-area { flex: 1; overflow-y: auto; padding: 24px; }
+
+        .flashcard-container { perspective: 1000px; margin-bottom: 16px; height: 200px; }
+        .flashcard { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; padding: 24px; border-radius: var(--radius-card); border: 1px solid var(--border); text-align: center; }
+        .flashcard-front { background: var(--surface2); color: var(--accent2); font-weight: 700; font-size: 20px; }
+        .flashcard-back { background: var(--surface); transform: rotateY(180deg); color: var(--text); border-color: var(--accent); }
+
+        .quiz-question { margin-bottom: 24px; background: var(--bg); padding: 20px; border-radius: var(--radius-btn); border: 1px solid var(--border); }
+        .quiz-option { display: block; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-btn); margin-top: 8px; cursor: pointer; transition: 0.2s; color: var(--text); }
+        .quiz-option:hover { background: var(--surface2); }
+        .quiz-option.correct { background: rgba(34, 197, 94, 0.1); border-color: var(--success); color: var(--success); }
+        .quiz-option.wrong { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); }
+
+        .term-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .term-title { font-weight: 700; color: var(--accent3); margin-bottom: 4px; }
+
+        /* Focus Room */
+        .focus-container { max-width: 600px; margin: 0 auto; text-align: center; padding-top: 40px; }
+        .duration-btns { display: flex; gap: 16px; justify-content: center; margin-bottom: 32px; }
+        .duration-btn { padding: 16px 24px; font-size: 20px; font-family: var(--font-mono); border-radius: var(--radius-card); background: var(--surface); border: 2px solid var(--border); color: var(--muted); cursor: pointer; transition: 0.2s; width: 100px; }
+        .duration-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(108, 99, 255, 0.1); }
+        
+        .focus-card-active { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 48px; position: relative; overflow: hidden; display: none; }
+        .slider-bar-container { position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: var(--surface2); }
+        .slider-bar { height: 100%; width: 100%; background: var(--accent); transition: width 1s linear, background-color 0.5s, box-shadow 0.5s; box-shadow: 0 0 15px var(--accent); }
+        
+        .timer-display { font-size: 80px; font-family: var(--font-mono); font-weight: 700; color: var(--accent); margin: 24px 0; line-height: 1; transition: color 0.5s; }
+        
+        #mobile-dnd-overlay { background: var(--surface2); padding: 20px; border-radius: var(--radius-card); margin-bottom: 24px; border: 1px solid var(--warning); text-align: left; }
+
+        .focus-complete { display: none; }
+        .check-anim { font-size: 80px; color: var(--success); margin-bottom: 16px; animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes scaleIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        /* Community */
+        .post-composer { background: var(--surface); padding: 20px; border-radius: var(--radius-card); border: 1px solid var(--border); margin-bottom: 24px; }
+        .tag-btns { display: flex; gap: 8px; margin: 12px 0; }
+        .tag-btn { padding: 6px 12px; border-radius: 20px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .tag-btn.active { background: rgba(108, 99, 255, 0.1); color: var(--accent); border-color: var(--accent); }
+
+        .post-card { background: var(--surface); padding: 20px; border-radius: var(--radius-card); border: 1px solid var(--border); margin-bottom: 16px; display: flex; gap: 16px; }
+        .post-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent2); flex-shrink: 0; }
+        .post-content-area { flex: 1; }
+        .post-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .post-meta { font-size: 12px; color: var(--muted); }
+        .post-text { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+        .post-actions { display: flex; gap: 16px; }
+        .action-btn { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; cursor: pointer; background: transparent; border: none; font-weight: 600; transition: 0.2s; }
+        .action-btn:hover { color: var(--text); }
+        .action-btn.upvoted { color: var(--accent2); }
+
+        /* Leaderboard */
+        .lb-row { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); transition: 0.2s; }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-row.me { background: rgba(108, 99, 255, 0.05); border: 1px solid var(--accent); border-radius: var(--radius-btn); }
+        .lb-rank { width: 40px; font-weight: 700; font-size: 18px; color: var(--muted); }
+        .lb-name { flex: 1; font-weight: 600; font-size: 16px; }
+        .lb-xp { font-family: var(--font-mono); font-weight: 700; color: var(--accent); font-size: 16px; width: 100px; text-align: right; }
+        .lb-level { width: 100px; text-align: right; color: var(--muted); font-size: 14px; }
+        .medal { font-size: 20px; }
+
+        /* Calendar */
+        .calendar-wrapper { display: flex; gap: 24px; align-items: flex-start; }
+        .calendar-main { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-weight: 700; font-size: 20px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .cal-day-name { text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+        .cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface2); border-radius: var(--radius-btn); cursor: pointer; transition: 0.2s; position: relative; border: 1px solid transparent; }
+        .cal-day:hover { border-color: var(--border); background: var(--bg); }
+        .cal-day.today { background: rgba(108, 99, 255, 0.1); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; }
+        .cal-day.empty { background: transparent; cursor: default; }
+        .cal-dots { display: flex; gap: 4px; position: absolute; bottom: 8px; }
+        .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
+        
+        .deadline-panel { width: 300px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; flex-shrink: 0; display: none; }
+        .deadline-panel.active { display: block; animation: pageFadeIn 0.3s forwards; }
+        
+        .dl-item { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--surface2); margin-bottom: 8px; }
+
+        /* Global Gamification & Layout */
+        #toast-container { position: fixed; top: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 1000; pointer-events: none; }
+        .toast { background: var(--accent); color: white; padding: 16px 24px; border-radius: var(--radius-btn); font-weight: 600; font-family: var(--font-main); display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.fade-out { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
+
+        #level-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8,8,16,0.9); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); flex-direction: column; text-align: center; }
+        .hidden { display: none !important; }
+        #level-modal h2 { font-size: 48px; color: var(--accent); margin-bottom: 16px; animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        #quiz-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .quiz-lock-card { background: var(--surface); border: 2px solid var(--danger); border-radius: var(--radius-card); padding: 48px; text-align: center; max-width: 500px; width: 90%; }
+        
+        #confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1500; overflow: hidden; }
+        .confetti-piece { position: absolute; width: 10px; height: 20px; top: -20px; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+        /* Loader */
+        .spinner { border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 0; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; order: 2; z-index: 200; background: var(--surface); }
+            .logo { display: none; }
+            .user-bar { display: none; }
+            .nav-items { flex-direction: row; overflow-x: auto; padding: 12px; gap: 4px; }
+            .nav-item { flex-direction: column; padding: 8px 12px; font-size: 10px; gap: 4px; }
+            .nav-item span { display: none; } /* Hide text, icon only */
+            .nav-item::after { content: attr(data-icon); font-size: 24px; }
+            #main-content { order: 1; padding-bottom: 0; }
+            .page { padding: 20px; padding-bottom: 40px; }
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .studio-split { grid-template-columns: 1fr; height: auto; }
+            .calendar-wrapper { flex-direction: column; }
+            .deadline-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+        <div class="logo">
+            Orbit
+            <span>your academic universe</span>
+        </div>
+        <div class="nav-items">
+            <div class="nav-item active" onclick="showPage('dashboard', this)" data-icon="🏠">🏠 <span>Dashboard</span></div>
+            <div class="nav-item" onclick="showPage('classes', this)" data-icon="📚">📚 <span>Classes</span></div>
+            <div class="nav-item" onclick="showPage('todo', this)" data-icon="✅">✅ <span>To-Do List</span></div>
+            <div class="nav-item" onclick="showPage('studio', this)" data-icon="🧠">🧠 <span>Studio</span></div>
+            <div class="nav-item" onclick="showPage('focus', this)" data-icon="⏱">⏱ <span>Focus Room</span></div>
+            <div class="nav-item" onclick="showPage('community', this)" data-icon="👥">👥 <span>Community</span></div>
+            <div class="nav-item" onclick="showPage('leaderboard', this)" data-icon="🏆">🏆 <span>Leaderboard</span></div>
+            <div class="nav-item" onclick="showPage('calendar', this)" data-icon="📅">📅 <span>Calendar</span></div>
+            <div class="nav-item" onclick="showPage('settings', this)" data-icon="⚙️">⚙️ <span>Settings</span></div>
+            <div class="nav-item hidden" id="nav-teacher" onclick="showPage('teacher', this)" data-icon="👨‍🏫">👨‍🏫 <span>Teacher Portal</span></div>
+        </div>
+        <div class="user-bar">
+            <div class="avatar">MP</div>
+            <div class="user-info">
+                <div class="user-name">Mohit Patil</div>
+                <div class="user-level" id="user-level-display">Scholar</div>
+                <div class="save-indicator"><div class="save-dot" id="save-dot"></div> <span id="save-text">Saved just now</span></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Settings Page -->
+        <section id="page-settings" class="page">
+            <header style="margin-bottom:32px;">
+                <h1>Settings</h1>
+                <p class="text-muted">Manage your app preferences and account role.</p>
+            </header>
+            
+            <div class="card" style="max-width: 600px;">
+                <h3>Account Role</h3>
+                <p class="text-muted" style="margin-bottom: 16px;">Switch between Student and Teacher modes to access different features.</p>
+                
+                <div style="display: flex; gap: 16px; margin-bottom: 24px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="radio" name="user_role" value="student" checked onchange="appRoleChanged(this.value)"> <span style="font-weight:600;">Student Mode</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="radio" name="user_role" value="teacher" onchange="appRoleChanged(this.value)"> <span style="color:var(--accent); font-weight:600;">Teacher Mode (Admin)</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Teacher Portal Page -->
+        <section id="page-teacher" class="page">
+            <header style="margin-bottom:32px;">
+                <h1>Teacher Portal</h1>
+                <p class="text-muted">Manage your classes, upload material, and track attendance.</p>
+            </header>
+
+            <div class="tabs" style="margin-bottom: 24px;">
+                <div class="tab active" onclick="TeacherPortal.switchTab('attendance', this)">Attendance</div>
+                <div class="tab" onclick="TeacherPortal.switchTab('material', this)">Study Material</div>
+                <div class="tab" onclick="TeacherPortal.switchTab('quizzes', this)">Live Quizzes</div>
+                <div class="tab" onclick="TeacherPortal.switchTab('settings', this)">Class Settings</div>
+            </div>
+
+            <!-- Attendance -->
+            <div id="tp-attendance" class="tab-content active">
+                <div class="card">
+                    <h3>Upload Bulk Attendance</h3>
+                    <div style="margin-top: 16px; display: grid; gap: 16px; max-width: 400px;">
+                        <select class="tp-class-select" style="padding: 8px; border-radius: var(--radius-btn); background: var(--bg); border: 1px solid var(--border); color: var(--text);">
+                            <option value="c1">Digital Electronics</option>
+                            <option value="c2">Engineering Mathematics</option>
+                            <option value="c3">Design Thinking</option>
+                            <option value="c4">Physics</option>
+                        </select>
+                        <input type="date" style="padding: 8px; border-radius: var(--radius-btn); background: var(--bg); border: 1px solid var(--border); color: var(--text);">
+                        <input type="file" accept=".csv,.xlsx" style="background: var(--bg); padding: 8px;">
+                        <button class="btn btn-primary" onclick="showToast('Attendance uploaded successfully!')">Upload Attendance File</button>
+                    </div>
+                    
+                    <hr style="border:0; border-top:1px solid var(--border); margin: 32px 0;">
+                    
+                    <h3>Manual Entry</h3>
+                    <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center; max-width: 500px; flex-wrap: wrap;">
+                        <input type="text" placeholder="Student Name / Roll No" style="flex: 1; padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <button class="btn" style="background: var(--success); color: white; border-color: var(--success);" onclick="showToast('Marked Present')">Present</button>
+                        <button class="btn btn-danger" onclick="showToast('Marked Absent')">Absent</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Material -->
+            <div id="tp-material" class="tab-content">
+                <div class="card">
+                    <h3>Upload Study Material</h3>
+                    <div style="margin-top: 16px; display: grid; gap: 16px; max-width: 400px;">
+                        <select class="tp-class-select" style="padding: 8px; border-radius: var(--radius-btn); background: var(--bg); border: 1px solid var(--border); color: var(--text);">
+                            <option value="c1">Digital Electronics</option>
+                            <option value="c2">Engineering Mathematics</option>
+                            <option value="c3">Design Thinking</option>
+                            <option value="c4">Physics</option>
+                        </select>
+                        <input type="text" placeholder="Module / Topic Name" style="padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx" style="background: var(--bg); padding: 8px;">
+                        <button class="btn btn-primary" onclick="showToast('Material uploaded successfully!')">Publish to Class</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quizzes -->
+            <div id="tp-quizzes" class="tab-content">
+                <div class="card">
+                    <h3>Manage Live Quizzes</h3>
+                    <p class="text-muted" style="margin-bottom: 16px;">Quickly start a quiz for any of your classes.</p>
+                    <div style="margin-top: 16px; display: grid; gap: 16px; max-width: 400px;">
+                        <select class="tp-class-select" style="padding: 8px; border-radius: var(--radius-btn); background: var(--bg); border: 1px solid var(--border); color: var(--text);">
+                            <option value="c1">Digital Electronics</option>
+                            <option value="c2">Engineering Mathematics</option>
+                            <option value="c3">Design Thinking</option>
+                            <option value="c4">Physics</option>
+                        </select>
+                        <input type="text" placeholder="Quiz Name (e.g., Chapter 1 Test)" style="padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <input type="text" placeholder="Google Form Quiz URL" style="padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <input type="number" placeholder="Duration (Minutes)" style="padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <button class="btn btn-primary" onclick="showToast('Quiz started for all students!')">🚨 Start Live Quiz</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="tp-settings" class="tab-content">
+                <div class="card">
+                    <h3>Change Class Name</h3>
+                    <p class="text-muted" style="margin-bottom: 16px;">Rename an existing subject across the platform.</p>
+                    <div style="margin-top: 16px; display: grid; gap: 16px; max-width: 400px;">
+                        <select id="tp-edit-class-select" class="tp-class-select" style="padding: 8px; border-radius: var(--radius-btn); background: var(--bg); border: 1px solid var(--border); color: var(--text);">
+                            <option value="c1">Digital Electronics</option>
+                            <option value="c2">Engineering Mathematics</option>
+                            <option value="c3">Design Thinking</option>
+                            <option value="c4">Physics</option>
+                        </select>
+                        <input type="text" id="tp-edit-class-name" placeholder="New Subject Name" style="padding: 10px; border-radius: var(--radius-btn); border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+                        <button class="btn btn-primary" onclick="TeacherPortal.changeClassName()">Update Subject Name</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- PAGE 1: DASHBOARD -->
+        <section id="page-dashboard" class="page active">
+            <header style="margin-bottom: 32px;">
+                <h1>Dashboard</h1>
+            </header>
+
+            <div class="grid grid-4" style="margin-bottom: 32px;">
+                <div class="card stat-card">
+                    <div class="stat-label">Current Level</div>
+                    <div class="stat-value" id="dash-level" style="color: var(--accent2);">Scholar</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Total XP</div>
+                    <div class="stat-value text-mono" id="dash-xp">740</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Day Streak</div>
+                    <div class="stat-value" id="dash-streak">7 <span style="font-size:20px">🔥</span></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Badges Earned</div>
+                    <div class="stat-value"><span id="dash-badges-count">3</span> <span class="text-muted" style="font-size:16px">/ 8</span></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 32px;">
+                <div class="flex justify-between" style="margin-bottom: 8px;">
+                    <span class="text-muted" style="font-size:14px; font-weight:600; text-transform:uppercase;">Level Progress</span>
+                    <span class="text-mono" id="xp-progress-text" style="color: var(--accent2);">740 / 1500 XP</span>
+                </div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xp-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-bottom: 32px;">
+                <!-- Missions -->
+                <div class="flex flex-col gap-16">
+                    <h3>🎯 Today's Missions</h3>
+                    <div id="mission-list" class="flex flex-col" style="gap: 12px;">
+                        <!-- Generated via JS -->
+                    </div>
+                </div>
+
+                <!-- Pending Assignments -->
+                <div class="flex flex-col gap-16">
+                    <h3>📝 Pending Assignments</h3>
+                    <div class="card" style="padding:0; overflow:hidden;" id="dash-pending-list">
+                        <!-- Generated via JS from Todos -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">🎖️ Badges</h3>
+                <div class="badge-grid" id="dash-badge-grid">
+                    <!-- Generated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: CLASSES -->
+        <section id="page-classes" class="page">
+            <div id="classes-list-view">
+                <header style="margin-bottom: 32px; display:flex; justify-content:space-between; align-items:center;">
+                    <h1>Your Classes</h1>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--surface2); padding:8px 16px; border-radius:20px; border:1px solid var(--border);">
+                        <input type="checkbox" id="teacher-toggle" style="width:auto;"> <span style="font-size:14px; font-weight:600;">Simulate Teacher Focus</span>
+                    </label>
+                </header>
+                <div class="grid grid-2" id="class-grid">
+                    <!-- Generated via JS -->
+                </div>
+            </div>
+
+            <div id="class-detail-view" class="hidden">
+                <button class="btn" onclick="Classes.backToList()" style="margin-bottom: 24px;">← Back to Classes</button>
+                <h1 id="class-detail-title">Class Name</h1>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="Classes.switchTab('overview', this)">Overview</div>
+                    <div class="tab" onclick="Classes.switchTab('quizroom', this)">Quiz Room <span id="quiz-tab-badge" style="display:none; width:8px; height:8px; background:var(--danger); border-radius:50%; display:inline-block; margin-left:4px;"></span></div>
+                    <div class="tab" onclick="Classes.switchTab('students', this)">Students</div>
+                    <div class="tab" onclick="Classes.switchTab('resources', this)">Resources</div>
+                </div>
+
+                <div id="tab-overview" class="tab-content active">
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <h3>Next Class</h3>
+                            <p class="text-muted" style="margin-bottom:16px;">Monday, 10:00 AM - Room 402</p>
+                            <h3>Your Performance</h3>
+                            <p style="margin-bottom:8px;">Attendance: <strong style="color:var(--success)">92%</strong></p>
+                            <p>Average Score: <strong style="color:var(--accent2)">88%</strong></p>
+                        </div>
+                        <div class="card">
+                            <h3>Recent Announcements</h3>
+                            <div style="margin-top:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+                                <h4 style="font-size:14px;">Guest Lecture Tomorrow</h4>
+                                <p class="text-muted" style="font-size:12px; margin-top:4px;">Don't forget we have an industry expert joining us.</p>
+                            </div>
+                            <div style="margin-top:12px;">
+                                <h4 style="font-size:14px;">Assignment 3 Grades Posted</h4>
+                                <p class="text-muted" style="font-size:12px; margin-top:4px;">Check the portal for your feedback.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-quizroom" class="tab-content">
+                    <div class="card" id="quiz-teacher-view" style="display:none; text-align:center;">
+                        <h2>👨‍🏫 Teacher Controls</h2>
+                        <p class="text-muted" style="margin-bottom:24px;">Start a live quiz for all students in this class.</p>
+                        <div style="max-width:400px; margin:0 auto; text-align:left; display:flex; flex-direction:column; gap:16px;">
+                            <div>
+                                <label style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px; display:block;">GOOGLE FORM QUIZ URL</label>
+                                <input type="text" id="teacher-quiz-url" placeholder="https://forms.gle/..." value="https://forms.gle/demo">
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px; display:block;">DURATION (MINUTES)</label>
+                                <input type="number" id="teacher-quiz-duration" value="5">
+                            </div>
+                            <button class="btn btn-primary" id="btn-start-quiz" style="width:100%; padding:16px; font-size:16px; margin-top:16px;">🚨 Start Quiz for All Students</button>
+                            <button class="btn btn-danger hidden" id="btn-stop-quiz" style="width:100%; padding:16px; font-size:16px; margin-top:16px;">Stop Quiz Now</button>
+                        </div>
+                    </div>
+
+                    <div class="card" id="quiz-student-view" style="text-align:center; padding:64px 24px;">
+                        <div id="student-quiz-idle">
+                            <div class="spinner" style="border-width:4px; width:48px; height:48px; border-top-color:var(--muted); margin-bottom:24px;"></div>
+                            <h2>No Quiz Active</h2>
+                            <p class="text-muted">Wait for your teacher to start a live quiz session.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-students" class="tab-content">
+                    <div class="card" style="padding:0; overflow:hidden;">
+                        <div id="class-students-list"></div>
+                    </div>
+                </div>
+
+                <div id="tab-resources" class="tab-content">
+                    <div class="grid grid-3">
+                        <div class="card" style="text-align:center;">
+                            <div style="font-size:32px; margin-bottom:12px;">📄</div>
+                            <h4>Course Syllabus</h4>
+                            <button class="btn" style="margin-top:16px; width:100%;" onclick="showToast('Download starting soon')">Download PDF</button>
+                        </div>
+                        <div class="card" style="text-align:center;">
+                            <div style="font-size:32px; margin-bottom:12px;">📓</div>
+                            <h4>Chapter 1-4 Notes</h4>
+                            <button class="btn" style="margin-top:16px; width:100%;" onclick="showToast('Download starting soon')">Download PDF</button>
+                        </div>
+                        <div class="card" style="text-align:center;">
+                            <div style="font-size:32px; margin-bottom:12px;">❓</div>
+                            <h4>Previous Year Questions</h4>
+                            <button class="btn" style="margin-top:16px; width:100%;" onclick="showToast('Download starting soon')">Download PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: TO-DO LIST -->
+        <section id="page-todo" class="page">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px;">
+                <h1>To-Do List</h1>
+                <div style="display:flex; gap:16px;">
+                    <button class="btn" onclick="Todo.saveOffline()">💾 Save Tasks Offline</button>
+                    <button class="btn btn-primary" onclick="Todo.toggleAddForm()">+ Add Task</button>
+                </div>
+            </header>
+
+            <div id="addTaskForm">
+                <h2>New Task</h2>
+                <div class="grid grid-2" style="margin-top:16px;">
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:var(--muted);">TITLE</label>
+                        <input type="text" id="task-title" placeholder="e.g., Lab Report" style="margin-top:8px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:var(--muted);">SUBJECT</label>
+                        <select id="task-subject" style="margin-top:8px;">
+                            <option>Digital Electronics</option>
+                            <option>Engineering Maths</option>
+                            <option>Design Thinking</option>
+                            <option>Physics</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:var(--muted);">PRIORITY</label>
+                        <select id="task-priority" style="margin-top:8px;">
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low" selected>Low</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:var(--muted);">DUE DATE</label>
+                        <input type="date" id="task-date" style="margin-top:8px;">
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <label style="font-size:12px; font-weight:700; color:var(--muted);">NOTES (OPTIONAL)</label>
+                        <textarea id="task-notes" rows="2" style="margin-top:8px;"></textarea>
+                    </div>
+                </div>
+                <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                    <button class="btn" onclick="Todo.toggleAddForm()">Cancel</button>
+                    <button class="btn btn-primary" onclick="Todo.addTask()">Save Task</button>
+                </div>
+            </div>
+
+            <div class="todo-filters" id="todo-filters">
+                <div class="todo-filter active" data-filter="all" onclick="Todo.setFilter('all')">All <span id="count-all">0</span></div>
+                <div class="todo-filter" data-filter="high" onclick="Todo.setFilter('high')">High Priority <span id="count-high">0</span></div>
+                <div class="todo-filter" data-filter="today" onclick="Todo.setFilter('today')">Due Today <span id="count-today">0</span></div>
+            </div>
+
+            <div id="active-tasks-list">
+                <!-- JS generated -->
+            </div>
+
+            <div style="margin-top: 32px;">
+                <h3 class="text-muted" style="margin-bottom:16px;">Completed <span id="count-completed">(0)</span></h3>
+                <div id="completed-tasks-list" style="opacity:0.7;">
+                    <!-- JS generated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: STUDIO -->
+        <section id="page-studio" class="page">
+            <header style="margin-bottom:24px;">
+                <h1>Studio <span style="font-size:14px; background:var(--accent); color:white; padding:4px 8px; border-radius:12px; vertical-align:middle; margin-left:8px;">AI Powered</span></h1>
+                <p class="text-muted">Turn your raw notes into summaries, quizzes, and flashcards instantly.</p>
+            </header>
+
+            <div class="studio-split">
+                <div class="studio-left">
+                    <div style="background:var(--surface2); padding:12px 16px; border-radius:var(--radius-btn); border:1px dashed var(--border); color:var(--muted); font-size:14px;">
+                        📎 Paste text from your notes or textbook below, or upload a reference file (PDF, PNG, JPEG).
+                    </div>
+                    <textarea id="studio-input" class="studio-textarea" placeholder="E.g., Thevenin's theorem states that any linear electrical network with voltage and current sources and resistances can be replaced at terminals A-B by an equivalent voltage source Vth in series with an equivalent resistance Rth..."></textarea>
+                    
+                    <div style="padding: 12px; background: var(--bg); border: 1px dotted var(--border); border-radius: var(--radius-btn); margin-bottom: 8px;">
+                        <label style="font-size: 12px; color: var(--muted); font-weight: 700; display: block; margin-bottom: 8px;">ATTACH FILE (OPTIONAL)</label>
+                        <input type="file" id="studio-file" accept="application/pdf, image/png, image/jpeg" style="font-size: 14px; width: 100%;">
+                    </div>
+
+                    <div style="display:flex; gap:12px;">
+                        <button class="btn" style="flex:1;" onclick="document.getElementById('studio-input').value=''">Clear</button>
+                        <button class="btn btn-primary" style="flex:3; font-size:16px;" id="btn-analyze" onclick="Studio.analyze()">✨ Analyze with Gemini AI</button>
+                    </div>
+                </div>
+                
+                <div class="studio-right">
+                    <div class="tabs" style="margin:0; background:var(--surface2); padding:0 16px;">
+                        <div class="tab active" onclick="Studio.switchTab('summary', this)">Summary</div>
+                        <div class="tab" onclick="Studio.switchTab('quiz', this)">Quiz</div>
+                        <div class="tab" onclick="Studio.switchTab('flashcards', this)">Flashcards</div>
+                        <div class="tab" onclick="Studio.switchTab('eli5', this)">Simple</div>
+                        <div class="tab" onclick="Studio.switchTab('terms', this)">Terms</div>
+                    </div>
+                    <div class="studio-output-area">
+                        <div id="studio-empty" style="text-align:center; padding-top:60px; color:var(--muted);">
+                            <div style="font-size:48px; margin-bottom:16px;">🪄</div>
+                            <h3>Waiting for input...</h3>
+                            <p>Paste notes and click Analyze to generate study materials.</p>
+                        </div>
+                        <div id="studio-loading" class="hidden" style="text-align:center; padding-top:80px;">
+                            <div class="spinner" style="width:40px; height:40px; border-width:4px;"></div>
+                            <h3 style="margin-top:24px; color:var(--accent2);">Gemini is thinking...</h3>
+                        </div>
+
+                        <!-- Output Containers -->
+                        <div id="out-summary" class="tab-content" style="line-height:1.6;"></div>
+                        <div id="out-quiz" class="tab-content"></div>
+                        <div id="out-flashcards" class="tab-content"></div>
+                        <div id="out-eli5" class="tab-content" style="font-size:18px; line-height:1.8; color:var(--accent2); font-weight:600; padding:24px; background:rgba(108, 99, 255, 0.05); border-radius:var(--radius-card); border:1px solid rgba(108, 99, 255, 0.2);"></div>
+                        <div id="out-terms" class="tab-content"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: FOCUS ROOM -->
+        <section id="page-focus" class="page">
+            <div id="focus-setup-view" class="focus-container">
+                <h1 style="font-size:40px; margin-bottom:16px;">Focus Room</h1>
+                <p class="text-muted" style="margin-bottom:48px;">Deep work mode. Tracking tab switches to keep you honest.</p>
+
+                <div id="mobile-dnd-overlay" class="hidden">
+                    <h3 style="color:var(--warning); margin-bottom:8px;">📱 On mobile? Enable Do Not Disturb</h3>
+                    <p class="text-muted" style="font-size:14px; margin-bottom:16px;">To prevent interruptions, please swipe down your control center and turn on Do Not Disturb mode.</p>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+                        <input type="checkbox" id="mobile-dnd-check" style="width:20px; height:20px; accent-color:var(--warning);"> I've enabled Do Not Disturb
+                    </label>
+                </div>
+
+                <div class="duration-btns">
+                    <div class="duration-btn active" onclick="Focus.setDuration(25, this)">25</div>
+                    <div class="duration-btn" onclick="Focus.setDuration(45, this)">45</div>
+                    <div class="duration-btn" onclick="Focus.setDuration(60, this)">60</div>
+                    <div class="duration-btn" onclick="Focus.setDuration('custom', this)" style="font-size:14px; font-family:var(--font-main); display:flex; align-items:center; justify-content:center;">Custom</div>
+                </div>
+                
+                <input type="number" id="custom-minutes" placeholder="Minutes" class="hidden" style="max-width:200px; margin:0 auto 32px auto; text-align:center; font-family:var(--font-mono); font-size:20px; padding:16px;">
+
+                <div style="text-align:left; max-width:400px; margin:0 auto 32px auto;">
+                    <label style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px; display:block;">WHAT WILL YOU FOCUS ON?</label>
+                    <input type="text" id="focus-goal" placeholder="e.g., Complete Physics Chapter 4" style="padding:16px; font-size:16px;">
+                </div>
+
+                <div style="text-align:left; max-width:400px; margin:0 auto 48px auto;">
+                    <label style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px; display:block;">AMBIENT SOUND</label>
+                    <select id="focus-sound" style="padding:16px; font-size:16px;">
+                        <option value="none">🔇 Silence</option>
+                        <option value="rain">🌧 Rain</option>
+                        <option value="ocean">🌊 Ocean</option>
+                        <option value="cafe">☕ Cafe</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%; max-width:400px; padding:20px; font-size:20px; border-radius:100px;" onclick="Focus.start()">Start Focus Session</button>
+            </div>
+
+            <div id="focus-active-view" class="focus-container hidden">
+                <div class="focus-card-active" style="display:block;">
+                    <div class="slider-bar-container">
+                        <div class="slider-bar" id="focus-slider-bar"></div>
+                    </div>
+                    <h3 class="text-muted" style="margin-top:16px; text-transform:uppercase; letter-spacing:2px; font-size:12px;">TIME REMAINING</h3>
+                    <div class="timer-display" id="focus-timer-text">25:00</div>
+                    <div style="font-size:20px; font-weight:600; color:var(--accent2); margin-bottom:48px;" id="focus-goal-display">Complete Physics Chapter 4</div>
+                    
+                    <div id="focus-warning-banner" class="hidden" style="background:rgba(239, 68, 68, 0.1); border:1px solid var(--danger); color:var(--danger); padding:12px; border-radius:8px; font-weight:700; margin-bottom:24px; animation:pageFadeIn 0.3s forwards;"></div>
+
+                    <button class="btn btn-danger" onclick="Focus.endSession(false)">End Session Early</button>
+                </div>
+            </div>
+
+            <div id="focus-complete-view" class="focus-container hidden">
+                <div class="check-anim">✓</div>
+                <h1 style="font-size:40px; margin-bottom:8px;">Session Complete! 🎉</h1>
+                <p class="text-muted" style="margin-bottom:40px;">Great job staying focused.</p>
+                
+                <div class="card" style="display:inline-block; text-align:left; margin-bottom:40px;">
+                    <div class="grid grid-3" style="gap:48px; padding:16px;">
+                        <div>
+                            <div class="text-muted" style="font-size:12px; font-weight:700; margin-bottom:4px;">XP EARNED</div>
+                            <div class="text-mono" style="font-size:32px; color:var(--accent); font-weight:700;" id="fc-xp">+75</div>
+                        </div>
+                        <div>
+                            <div class="text-muted" style="font-size:12px; font-weight:700; margin-bottom:4px;">TIME FOCUSED</div>
+                            <div class="text-mono" style="font-size:32px; color:var(--text); font-weight:700;" id="fc-time">25m</div>
+                        </div>
+                        <div>
+                            <div class="text-muted" style="font-size:12px; font-weight:700; margin-bottom:4px;">TAB SWITCHES</div>
+                            <div class="text-mono" style="font-size:32px; color:var(--danger); font-weight:700;" id="fc-warns">0</div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <button class="btn btn-primary" style="padding:16px 32px; font-size:16px; border-radius:100px;" onclick="Focus.reset()">Start Another Session</button>
+            </div>
+        </section>
+
+        <!-- PAGE 6: COMMUNITY -->
+        <section id="page-community" class="page">
+            <header style="margin-bottom:24px;">
+                <h1>Community</h1>
+            </header>
+
+            <div class="tabs" style="margin-bottom:24px;">
+                <div class="tab active" onclick="Community.switchTab('general', this)"># general</div>
+                <div class="tab" onclick="Community.switchTab('doubts', this)"># doubts</div>
+                <div class="tab" onclick="Community.switchTab('resources', this)"># resources</div>
+                <div class="tab" onclick="Community.switchTab('motivation', this)"># motivation</div>
+            </div>
+
+            <div class="post-composer">
+                <textarea id="post-input" rows="3" placeholder="Share something with the academic universe..." style="background:var(--bg); border:none; resize:none; font-size:16px; padding:0; margin-bottom:12px;"></textarea>
+                <div class="tag-btns" id="post-tags">
+                    <div class="tag-btn active" onclick="Community.selectTag(this, 'general')">#general</div>
+                    <div class="tag-btn" onclick="Community.selectTag(this, 'doubt')">#doubt</div>
+                    <div class="tag-btn" onclick="Community.selectTag(this, 'resource')">#resource</div>
+                    <div class="tag-btn" onclick="Community.selectTag(this, 'motivation')">#motivation</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:16px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:600;">
+                        <input type="checkbox" id="post-anon" style="width:auto;"> Post anonymously
+                    </label>
+                    <button class="btn btn-primary" onclick="Community.createPost()">Post (+10 XP)</button>
+                </div>
+            </div>
+
+            <div id="community-feed">
+                <!-- JS generated -->
+            </div>
+        </section>
+
+        <!-- PAGE 7: LEADERBOARD -->
+        <section id="page-leaderboard" class="page">
+            <header style="margin-bottom:32px;">
+                <h1>Global Leaderboard</h1>
+            </header>
+
+            <div class="grid grid-3" style="margin-bottom:32px;">
+                <div class="card stat-card" style="border-color:var(--accent);">
+                    <div class="stat-label" style="color:var(--accent2)">YOUR RANK</div>
+                    <div class="stat-value text-mono" id="lb-your-rank">#5</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">YOUR XP</div>
+                    <div class="stat-value text-mono" id="lb-your-xp">740</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">XP TO NEXT RANK</div>
+                    <div class="stat-value text-mono" id="lb-next-rank" style="color:var(--muted);">60</div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:0; overflow:hidden; margin-bottom:48px;">
+                <div style="background:var(--surface2); padding:16px 24px; font-size:12px; font-weight:700; color:var(--muted); display:flex; border-bottom:1px solid var(--border);">
+                    <div style="width:40px;">Rank</div>
+                    <div style="flex:1;">Student</div>
+                    <div style="width:100px; text-align:right;">Total XP</div>
+                    <div style="width:100px; text-align:right;">Level</div>
+                </div>
+                <div id="leaderboard-list">
+                    <!-- JS generated -->
+                </div>
+            </div>
+
+            <h2 style="margin-bottom:24px;">Badge Showcase</h2>
+            <div class="badge-grid" id="lb-badge-grid">
+                <!-- JS generated -->
+            </div>
+        </section>
+
+        <!-- PAGE 8: CALENDAR -->
+        <section id="page-calendar" class="page">
+            <header style="margin-bottom:32px;">
+                <h1>Calendar</h1>
+            </header>
+
+            <div class="calendar-wrapper">
+                <div class="calendar-main">
+                    <div class="cal-header">
+                        <span id="cal-month-year">May 2026</span>
+                    </div>
+                    <div class="cal-grid" id="cal-days-header">
+                        <div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div><div class="cal-day-name">Sun</div>
+                    </div>
+                    <div class="cal-grid" id="cal-grid">
+                        <!-- JS generated -->
+                    </div>
+                    
+                    <h3 style="margin-top:32px; margin-bottom:16px;">Upcoming Deadlines</h3>
+                    <div id="cal-upcoming-list">
+                        <!-- JS generated -->
+                    </div>
+                </div>
+
+                <div class="deadline-panel" id="deadline-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                        <h3 id="panel-date-title" style="margin:0;">May 18</h3>
+                        <button class="btn" style="padding:4px 8px;" onclick="document.getElementById('deadline-panel').classList.remove('active')">✕</button>
+                    </div>
+                    
+                    <div id="panel-tasks" style="margin-bottom:24px; min-height:100px;">
+                        <!-- JS generated -->
+                    </div>
+
+                    <div style="border-top:1px solid var(--border); padding-top:24px;">
+                        <h4 style="margin-bottom:12px;">Add Deadline</h4>
+                        <input type="text" id="dl-title" placeholder="Task title..." style="margin-bottom:8px; padding:8px; font-size:14px;">
+                        <select id="dl-subject" style="margin-bottom:8px; padding:8px; font-size:14px;">
+                            <option>Digital Electronics</option><option>Engineering Maths</option><option>Design Thinking</option><option>Physics</option><option>Other</option>
+                        </select>
+                        <select id="dl-priority" style="margin-bottom:16px; padding:8px; font-size:14px;">
+                            <option value="High">High Priority</option><option value="Medium">Medium Priority</option><option value="Low" selected>Low Priority</option>
+                        </select>
+                        <button class="btn btn-primary" style="width:100%;" onclick="Calendar.addDeadline()">Save to Calendar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Overlays -->
+    <div id="toast-container"></div>
+    <div id="confetti-container"></div>
+
+    <div id="level-modal" class="hidden">
+        <div style="font-size:100px; margin-bottom:24px; animation:scaleIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);">⭐</div>
+        <h2>Level Up!</h2>
+        <h3 style="color:white; font-size:32px; margin-bottom:32px;">You are now an <span id="modal-level-name" style="color:var(--accent2)">Expert</span></h3>
+        <button class="btn btn-primary" style="padding:16px 48px; font-size:20px; border-radius:100px;" onclick="document.getElementById('level-modal').classList.add('hidden')">Awesome</button>
+    </div>
+
+    <div id="quiz-overlay" class="hidden">
+        <div class="quiz-lock-card">
+            <div style="font-size:64px; margin-bottom:24px; animation:pulse 2s infinite;">🔒</div>
+            <h1 style="color:white; margin-bottom:16px;">Quiz in Progress</h1>
+            <p class="text-muted" style="margin-bottom:32px;">All other features are locked until the quiz ends. Do not navigate away.</p>
+            <div class="timer-display" id="overlay-timer" style="font-size:64px;">05:00</div>
+            <a href="#" target="_blank" id="overlay-quiz-btn" class="btn btn-primary" style="width:100%; padding:20px; font-size:20px; text-decoration:none; margin-top:16px;">Open Quiz →</a>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const GEMINI_KEY = "AIzaSyB8ep9SnCqV07mA4wAmr9CqjmqXPDeAZhs";
+        
+        function showToast(msg) { Gamification.showToast(msg); }
+        
+        // Data Models
+        const LEVELS = [
+            { xp: 0, name: "Learner" },
+            { xp: 500, name: "Scholar" },
+            { xp: 1500, name: "Expert" },
+            { xp: 3000, name: "Genius" },
+            { xp: 6000, name: "Legend" }
+        ];
+
+        const BADGES_DB = [
+            { id: "speed", name: "Speed Executor", icon: "⚡", condition: "10 tasks completed", desc: "Complete 10 tasks" },
+            { id: "sharp", name: "Sharp Scorer", icon: "🎯", condition: "90%+ on quizzes", desc: "Score 90%+ on 3 quizzes" },
+            { id: "streak", name: "Streak Master", icon: "🔥", condition: "7 day streak", desc: "Maintain a 7 day streak" },
+            { id: "thinker", name: "Deep Thinker", icon: "🧠", condition: "5 community answers", desc: "Answer 5 community questions" },
+            { id: "topper", name: "Class Topper", icon: "👑", condition: "Rank #1", desc: "Reach rank #1 on the leaderboard" },
+            { id: "monk", name: "Study Monk", icon: "📖", condition: "10 focus sessions", desc: "Complete 10 focus sessions" },
+            { id: "hero", name: "Community Hero", icon: "🤝", condition: "20 upvotes", desc: "Receive 20 upvotes" },
+            { id: "launch", name: "First Launch", icon: "🚀", condition: "Open app", desc: "Launch Orbit for the first time" }
+        ];
+
+        let STATE = {
+            xp: 740,
+            streak: 7,
+            badges: ["speed", "sharp", "streak", "launch"],
+            completedMissions: [],
+            tasks: [
+                { id: 1, title: "Lab Report", subject: "Digital Electronics", priority: "High", due: getRelativeDate(1), notes: "", completed: false },
+                { id: 2, title: "Assignment 4", subject: "Engineering Maths", priority: "Medium", due: getRelativeDate(3), notes: "", completed: false },
+                { id: 3, title: "Reflection Journal", subject: "Design Thinking", priority: "Low", due: getRelativeDate(7), notes: "", completed: false },
+                { id: 4, title: "Problem Set 3", subject: "Physics", priority: "Medium", due: getRelativeDate(5), notes: "", completed: false }
+            ],
+            calendarDeadlines: [],
+            stats: { tasksDone: 0, focusSessions: 0, upvotes: 0 }
+        };
+
+        const LEADERBOARD_BASE = [
+            { name: "Aryan K", xp: 980 },
+            { name: "Neha S", xp: 920 },
+            { name: "Raj M", xp: 890 },
+            { name: "Priya D", xp: 800 },
+            { name: "Sneha K", xp: 680 },
+            { name: "Aditya V", xp: 620 },
+            { name: "Tanvi R", xp: 580 }
+        ];
+
+        // Utility
+        function $(id) { return document.getElementById(id); }
+        function getRelativeDate(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            return d.toISOString().split('T')[0];
+        }
+        function formatDateStr(dateStr) {
+            const d = new Date(dateStr);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const diffTime = d - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) return "Today";
+            if (diffDays === 1) return "Tomorrow";
+            if (diffDays === -1) return "Yesterday";
+            if (diffDays < 0) return Math.abs(diffDays) + " days ago";
+            return "In " + diffDays + " days";
+        }
+        function isOverdue(dateStr) {
+            const d = new Date(dateStr);
+            d.setHours(23,59,59,999);
+            return d < new Date();
+        }
+
+        // --- Core Systems ---
+
+        const Storage = {
+            save: function() {
+                try {
+                    localStorage.setItem('orbit_state', JSON.stringify(STATE));
+                    const dot = $('save-dot');
+                    const txt = $('save-text');
+                    if(dot) { dot.classList.remove('unsaved'); txt.innerText = "Saved just now"; }
+                } catch(e) { console.warn("localStorage not available"); }
+            },
+            load: function() {
+                try {
+                    const data = localStorage.getItem('orbit_state');
+                    if (data) {
+                        const parsed = JSON.parse(data);
+                        STATE = { ...STATE, ...parsed };
+                    }
+                } catch(e) {}
+            },
+            markUnsaved: function() {
+                const dot = $('save-dot');
+                const txt = $('save-text');
+                if(dot) { dot.classList.add('unsaved'); txt.innerText = "Unsaved changes"; }
+            }
+        };
+
+        const Gamification = {
+            getLevelInfo: function() {
+                let current = LEVELS[0], next = LEVELS[1];
+                for(let i=0; i<LEVELS.length; i++) {
+                    if(STATE.xp >= LEVELS[i].xp) {
+                        current = LEVELS[i];
+                        next = LEVELS[i+1] || LEVELS[i];
+                    }
+                }
+                return { current, next };
+            },
+            addXP: function(amount, reason) {
+                const oldLevelInfo = this.getLevelInfo();
+                STATE.xp += amount;
+                const newLevelInfo = this.getLevelInfo();
+                
+                this.showToast(`+${amount} XP — ${reason}`);
+                this.updateGlobalUI();
+                Storage.markUnsaved();
+
+                if (newLevelInfo.current.name !== oldLevelInfo.current.name) {
+                    setTimeout(() => {
+                        $('modal-level-name').innerText = newLevelInfo.current.name;
+                        $('level-modal').classList.remove('hidden');
+                        Confetti.burst();
+                    }, 1000);
+                }
+                Leaderboard.render();
+            },
+            awardBadge: function(badgeId) {
+                if(!STATE.badges.includes(badgeId)) {
+                    STATE.badges.push(badgeId);
+                    const b = BADGES_DB.find(x => x.id === badgeId);
+                    this.showToast(`🎖️ Badge Unlocked: ${b.name}! +100 XP`);
+                    this.addXP(100, "Badge Unlocked");
+                    Dashboard.renderBadges();
+                    Leaderboard.renderBadges();
+                }
+            },
+            checkBadges: function() {
+                if(STATE.stats.tasksDone >= 10) this.awardBadge('speed');
+                if(STATE.stats.focusSessions >= 10) this.awardBadge('monk');
+                if(STATE.stats.upvotes >= 20) this.awardBadge('hero');
+            },
+            updateGlobalUI: function() {
+                const info = this.getLevelInfo();
+                $('user-level-display').innerText = info.current.name;
+                $('dash-level').innerText = info.current.name;
+                $('dash-xp').innerText = STATE.xp;
+                
+                const range = info.next.xp - info.current.xp;
+                const progress = STATE.xp - info.current.xp;
+                const pct = range > 0 ? (progress / range) * 100 : 100;
+                
+                $('xp-bar-fill').style.width = pct + '%';
+                $('xp-progress-text').innerText = `${STATE.xp} / ${info.next.xp} XP`;
+                
+                $('dash-badges-count').innerText = STATE.badges.length;
+            },
+            showToast: function(msg) {
+                const c = $('toast-container');
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.innerText = msg;
+                c.appendChild(t);
+                setTimeout(() => {
+                    t.classList.add('fade-out');
+                    setTimeout(() => t.remove(), 300);
+                }, 2500);
+            }
+        };
+
+        const Confetti = {
+            burst: function() {
+                const c = $('confetti-container');
+                const colors = ['#6c63ff', '#a78bfa', '#38bdf8', '#f59e0b', '#22c55e'];
+                for(let i=0; i<30; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'confetti-piece';
+                    p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    p.style.left = (Math.random() * 90 + 5) + '%';
+                    p.style.animationDelay = (Math.random() * 1.5) + 's';
+                    c.appendChild(p);
+                    setTimeout(() => p.remove(), 3000);
+                }
+            }
+        };
+
+        // --- Navigation ---
+        function showPage(pageId, navItem) {
+            if(QuizRoom.studentVars.active) {
+                alert("Quiz in progress. Complete the quiz first.");
+                return;
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            $('page-' + pageId).classList.add('active');
+            if(navItem) navItem.classList.add('active');
+            
+            // Hide mobile sidebar on click if narrow
+            if(window.innerWidth <= 768) {
+                // Not closing bottom nav, it stays fixed. Just standard setup.
+            }
+        }
+
+        // --- Teacher Portal & App Role ---
+        const TeacherPortal = {
+            switchTab: function(tabId, el) {
+                document.querySelectorAll('#page-teacher .tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('#page-teacher .tab-content').forEach(c => c.classList.remove('active'));
+                if(el) el.classList.add('active');
+                $('tp-' + tabId).classList.add('active');
+            },
+            changeClassName: function() {
+                const classId = $('tp-edit-class-select').value;
+                const newName = $('tp-edit-class-name').value.trim();
+                if(!newName) return showToast("Please enter a valid name");
+                const cls = Classes.DB.find(c => c.id === classId);
+                if(cls) {
+                    cls.name = newName;
+                    Classes.render();
+                    
+                    // Update dropdowns
+                    const optionsHtml = Classes.DB.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                    document.querySelectorAll('.tp-class-select').forEach(sel => {
+                        const currentVal = sel.value;
+                        sel.innerHTML = optionsHtml;
+                        sel.value = currentVal; // Restore previous selection if possible
+                    });
+
+                    showToast("Subject name updated successfully!");
+                    $('tp-edit-class-name').value = '';
+                }
+            }
+        };
+
+        function appRoleChanged(role) {
+            if(role === 'teacher') {
+                $('nav-teacher').classList.remove('hidden');
+                document.querySelector('.user-name').innerText = "Mohit Patil (Teacher)";
+                document.querySelector('.user-level').innerText = "Admin";
+                showToast("Switched to Teacher Mode");
+            } else {
+                $('nav-teacher').classList.add('hidden');
+                document.querySelector('.user-name').innerText = "Mohit Patil";
+                document.querySelector('.user-level').innerText = STATE.level;
+                showToast("Switched to Student Mode");
+                
+                if($('page-teacher').classList.contains('active')) {
+                    showPage('dashboard', document.querySelector('.nav-item')); 
+                }
+            }
+        }
+
+        // --- Dashboard ---
+        const Dashboard = {
+            MISSIONS: [
+                { id: 'm1', text: "Submit today's assignment", xp: 50 },
+                { id: 'm2', text: "Complete 1 Focus Session", xp: 30 },
+                { id: 'm3', text: "Help someone in Community", xp: 20 },
+                { id: 'm4', text: "Attend a class quiz", xp: 40 }
+            ],
+            render: function() {
+                // Missions
+                const ml = $('mission-list');
+                ml.innerHTML = this.MISSIONS.map(m => {
+                    const isDone = STATE.completedMissions.includes(m.id);
+                    return `<div class="mission-item ${isDone ? 'completed' : ''}" onclick="Dashboard.completeMission('${m.id}', ${m.xp})">
+                        <span style="font-size:14px; font-weight:600;"><span style="margin-right:8px">${isDone?'✓':'○'}</span> ${m.text}</span>
+                        <span class="mission-xp">+${m.xp} XP</span>
+                    </div>`;
+                }).join('');
+
+                // Badges
+                this.renderBadges();
+
+                // Pending assignments
+                const activeTasks = STATE.tasks.filter(t => !t.completed).sort((a,b) => new Date(a.due) - new Date(b.due)).slice(0,3);
+                const pl = $('dash-pending-list');
+                if(activeTasks.length === 0) {
+                    pl.innerHTML = `<div style="padding:24px; text-align:center; color:var(--muted);">All caught up!</div>`;
+                } else {
+                    pl.innerHTML = activeTasks.map(t => {
+                        const prioClass = t.priority === 'High' ? 'priority-high' : (t.priority === 'Medium' ? 'priority-medium' : 'priority-low');
+                        return `<div style="padding:16px; border-bottom:1px solid var(--border); border-left:4px solid transparent;" class="${prioClass}">
+                            <div style="font-weight:600; font-size:14px; margin-bottom:4px;">${t.title}</div>
+                            <div style="font-size:12px; color:var(--muted);">${t.subject} • Due ${formatDateStr(t.due)}</div>
+                        </div>`;
+                    }).join('');
+                }
+            },
+            renderBadges: function() {
+                $('dash-badge-grid').innerHTML = BADGES_DB.map(b => {
+                    const earned = STATE.badges.includes(b.id);
+                    return `<div class="badge-item ${earned ? 'earned' : ''}" title="${b.desc}">
+                        <div class="badge-icon">${b.icon}</div>
+                        <div class="badge-name">${b.name}</div>
+                    </div>`;
+                }).join('');
+            },
+            completeMission: function(id, xp) {
+                if(!STATE.completedMissions.includes(id)) {
+                    STATE.completedMissions.push(id);
+                    Gamification.addXP(xp, "Mission Complete");
+                    this.render();
+                }
+            }
+        };
+
+        // --- To-Do ---
+        const Todo = {
+            filter: 'all',
+            render: function() {
+                let active = STATE.tasks.filter(t => !t.completed);
+                const completed = STATE.tasks.filter(t => t.completed);
+
+                if (this.filter === 'high') active = active.filter(t => t.priority === 'High');
+                if (this.filter === 'today') {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    active = active.filter(t => t.due === todayStr);
+                }
+
+                active.sort((a,b) => new Date(a.due) - new Date(b.due));
+
+                const htmlFn = (t) => {
+                    const prioClass = t.priority === 'High' ? 'priority-high' : (t.priority === 'Medium' ? 'priority-medium' : 'priority-low');
+                    const overdue = (!t.completed && isOverdue(t.due)) ? 'overdue' : '';
+                    return `<div class="todo-item ${prioClass} ${t.completed ? 'completed' : ''}">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="Todo.toggleDone(${t.id}, this)">
+                        <div class="todo-details">
+                            <div class="todo-title">${t.title}</div>
+                            <div class="todo-meta">
+                                <span class="todo-tag">${t.subject}</span>
+                                <span class="${overdue}">${formatDateStr(t.due)}</span>
+                                ${t.notes ? '<span>📝</span>' : ''}
+                            </div>
+                        </div>
+                        <button class="todo-delete" onclick="Todo.delete(${t.id})">🗑</button>
+                    </div>`;
+                };
+
+                $('active-tasks-list').innerHTML = active.length > 0 ? active.map(htmlFn).join('') : '<p class="text-muted" style="padding:16px;">No tasks found.</p>';
+                $('completed-tasks-list').innerHTML = completed.map(htmlFn).join('');
+
+                $('count-all').innerText = STATE.tasks.filter(t=>!t.completed).length;
+                $('count-high').innerText = STATE.tasks.filter(t=>!t.completed && t.priority==='High').length;
+                $('count-today').innerText = STATE.tasks.filter(t=>!t.completed && t.due === new Date().toISOString().split('T')[0]).length;
+                $('count-completed').innerText = `(${completed.length})`;
+                
+                Dashboard.render();
+                Calendar.render();
+            },
+            setFilter: function(f) {
+                this.filter = f;
+                document.querySelectorAll('.todo-filter').forEach(el => el.classList.remove('active'));
+                document.querySelector(`.todo-filter[data-filter="${f}"]`).classList.add('active');
+                this.render();
+            },
+            toggleAddForm: function() {
+                $('addTaskForm').classList.toggle('active');
+                if($('addTaskForm').classList.contains('active')) {
+                    $('task-date').value = new Date().toISOString().split('T')[0];
+                }
+            },
+            addTask: function() {
+                const title = $('task-title').value.trim();
+                const subject = $('task-subject').value;
+                const priority = $('task-priority').value;
+                const due = $('task-date').value;
+                const notes = $('task-notes').value.trim();
+                
+                if(!title || !due) return alert("Title and Due Date are required.");
+
+                STATE.tasks.push({ id: Date.now(), title, subject, priority, due, notes, completed: false });
+                $('task-title').value = ''; $('task-notes').value = '';
+                this.toggleAddForm();
+                Gamification.showToast("Task added successfully!");
+                Storage.markUnsaved();
+                this.render();
+            },
+            toggleDone: function(id, cb) {
+                const t = STATE.tasks.find(x => x.id === id);
+                if(t) {
+                    t.completed = cb.checked;
+                    if(t.completed) {
+                        Gamification.addXP(15, "Task Completed");
+                        STATE.stats.tasksDone++;
+                        Gamification.checkBadges();
+                    }
+                    Storage.markUnsaved();
+                    this.render();
+                }
+            },
+            delete: function(id) {
+                STATE.tasks = STATE.tasks.filter(x => x.id !== id);
+                Storage.markUnsaved();
+                this.render();
+            },
+            saveOffline: function() {
+                Storage.save();
+                Gamification.showToast("All tasks and progress saved offline!");
+            }
+        };
+
+        // --- Classes & Quiz Room ---
+        const Classes = {
+            DB: [
+                { id:'c1', name:'Digital Electronics', prof:'Prof. Sharma', students:32, next:'Mon 10:00 AM' },
+                { id:'c2', name:'Engineering Mathematics', prof:'Prof. Mehta', students:30, next:'Tue 11:30 AM' },
+                { id:'c3', name:'Design Thinking', prof:'Prof. Kulkarni', students:28, next:'Wed 2:00 PM' },
+                { id:'c4', name:'Physics', prof:'Prof. Joshi', students:35, next:'Thu 9:00 AM' }
+            ],
+            render: function() {
+                const quizActiveClass = QuizRoom.studentVars.active ? QuizRoom.studentVars.classId : null;
+                $('class-grid').innerHTML = this.DB.map(c => `
+                    <div class="card class-card" onclick="Classes.openDetail('${c.id}')">
+                        ${quizActiveClass === c.id ? '<div class="quiz-active-badge"><div class="pulse-dot"></div> Quiz Active</div>' : ''}
+                        <h3>${c.name}</h3>
+                        <p class="text-muted" style="margin-bottom:16px;">${c.prof}</p>
+                        <div class="flex justify-between" style="font-size:12px; font-weight:600;">
+                            <span style="color:var(--accent2)">👥 ${c.students} Students</span>
+                            <span>⏱ Next: ${c.next}</span>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            openDetail: function(id) {
+                const c = this.DB.find(x => x.id === id);
+                $('class-detail-title').innerText = c.name;
+                $('classes-list-view').classList.add('hidden');
+                $('class-detail-view').classList.remove('hidden');
+                QuizRoom.currentClassId = id;
+                this.switchTab('overview', document.querySelector('#class-detail-view .tab'));
+                this.renderStudents();
+                QuizRoom.refreshView();
+            },
+            backToList: function() {
+                $('class-detail-view').classList.add('hidden');
+                $('classes-list-view').classList.remove('hidden');
+            },
+            switchTab: function(tabId, el) {
+                document.querySelectorAll('#class-detail-view .tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('#class-detail-view .tab-content').forEach(c => c.classList.remove('active'));
+                if (el) el.classList.add('active');
+                $('tab-' + tabId).classList.add('active');
+            },
+            renderStudents: function() {
+                const s = ["Aryan K","Neha S","Raj M","Priya D","Aditya V","Tanvi R","Sneha K","Karan B"];
+                let xp = 950;
+                $('class-students-list').innerHTML = s.map((n, i) => {
+                    xp -= Math.floor(Math.random()*40 + 10);
+                    return `
+                        <div style="display:flex; justify-content:space-between; padding:16px 24px; border-bottom:1px solid var(--border);">
+                            <div style="font-weight:600;">${i+1}. ${n}</div>
+                            <div class="text-mono" style="color:var(--accent2); font-weight:700;">${xp} XP</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+
+        const QuizRoom = {
+            currentClassId: null,
+            studentVars: { active: false, classId: null, url: '', endTime: 0 },
+            teacherMode: false,
+            overlayTimerInt: null,
+
+            init: function() {
+                $('teacher-toggle').addEventListener('change', (e) => {
+                    this.teacherMode = e.target.checked;
+                    this.refreshView();
+                });
+                $('btn-start-quiz').addEventListener('click', () => this.teacherStartQuiz());
+                $('btn-stop-quiz').addEventListener('click', () => this.teacherStopQuiz());
+                
+                // Check localStorage for active quiz globally
+                const stored = localStorage.getItem('orbit_active_quiz');
+                if(stored) {
+                    const parsed = JSON.parse(stored);
+                    if(parsed.endTime > Date.now()) {
+                        this.studentVars = parsed;
+                        this.triggerStudentOverlay();
+                    } else {
+                        localStorage.removeItem('orbit_active_quiz');
+                    }
+                }
+            },
+            refreshView: function() {
+                if(this.teacherMode) {
+                    $('quiz-teacher-view').style.display = 'block';
+                    $('quiz-student-view').style.display = 'none';
+                    if(this.studentVars.active && this.studentVars.classId === this.currentClassId) {
+                        $('btn-start-quiz').classList.add('hidden');
+                        $('btn-stop-quiz').classList.remove('hidden');
+                    } else {
+                        $('btn-start-quiz').classList.remove('hidden');
+                        $('btn-stop-quiz').classList.add('hidden');
+                    }
+                } else {
+                    $('quiz-teacher-view').style.display = 'none';
+                    $('quiz-student-view').style.display = 'block';
+                    if(this.studentVars.active && this.studentVars.classId === this.currentClassId) {
+                        $('student-quiz-idle').innerHTML = `
+                            <div style="font-size:48px; margin-bottom:16px; animation:pulse 2s infinite;">🔴</div>
+                            <h2 style="color:var(--danger); margin-bottom:8px;">Live Quiz is Active!</h2>
+                            <p class="text-muted" style="margin-bottom:24px;">Click below to open. You are locked in until the time runs out.</p>
+                            <button class="btn btn-primary" style="padding:16px 32px; font-size:18px;" onclick="QuizRoom.triggerStudentOverlay()">Re-open Quiz Overlay</button>
+                        `;
+                        $('quiz-tab-badge').style.display = 'inline-block';
+                    } else {
+                        $('student-quiz-idle').innerHTML = `
+                            <div class="spinner" style="border-width:4px; width:48px; height:48px; border-top-color:var(--muted); margin-bottom:24px;"></div>
+                            <h2>No Quiz Active</h2>
+                            <p class="text-muted">Wait for your teacher to start a live quiz session.</p>
+                        `;
+                        $('quiz-tab-badge').style.display = 'none';
+                    }
+                }
+                Classes.render(); // update badges on class list
+            },
+            teacherStartQuiz: function() {
+                const url = $('teacher-quiz-url').value;
+                const dur = parseInt($('teacher-quiz-duration').value);
+                if(!url || !dur) return alert("Enter URL and duration.");
+                
+                this.studentVars = {
+                    active: true,
+                    classId: this.currentClassId,
+                    url: url,
+                    endTime: Date.now() + (dur * 60 * 1000)
+                };
+                localStorage.setItem('orbit_active_quiz', JSON.stringify(this.studentVars));
+                Gamification.showToast("Quiz Started for all students!");
+                this.refreshView();
+            },
+            teacherStopQuiz: function() {
+                this.studentVars = { active: false, classId: null, url:'', endTime:0 };
+                localStorage.removeItem('orbit_active_quiz');
+                Gamification.showToast("Quiz Stopped.");
+                this.refreshView();
+            },
+            triggerStudentOverlay: function() {
+                $('quiz-overlay').classList.remove('hidden');
+                $('overlay-quiz-btn').href = this.studentVars.url;
+                
+                if(this.overlayTimerInt) clearInterval(this.overlayTimerInt);
+                
+                const updateOverlay = () => {
+                    const diff = Math.floor((this.studentVars.endTime - Date.now()) / 1000);
+                    if(diff <= 0) {
+                        clearInterval(this.overlayTimerInt);
+                        this.completeStudentQuiz();
+                    } else {
+                        const m = Math.floor(diff/60).toString().padStart(2,'0');
+                        const s = (diff%60).toString().padStart(2,'0');
+                        $('overlay-timer').innerText = `${m}:${s}`;
+                        if(diff < 120) $('overlay-timer').style.color = 'var(--danger)';
+                        else $('overlay-timer').style.color = 'var(--text)';
+                    }
+                };
+                updateOverlay();
+                this.overlayTimerInt = setInterval(updateOverlay, 1000);
+            },
+            completeStudentQuiz: function() {
+                $('quiz-overlay').classList.add('hidden');
+                this.studentVars = { active: false, classId: null, url:'', endTime:0 };
+                localStorage.removeItem('orbit_active_quiz');
+                Gamification.addXP(40, "Quiz Completed");
+                Confetti.burst();
+                Dashboard.completeMission('m4', 40); // complete mission if exists
+                this.refreshView();
+            }
+        };
+
+        // --- Studio AI ---
+        const Studio = {
+            switchTab: function(tabId, el) {
+                document.querySelectorAll('.studio-right .tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.studio-right .tab-content').forEach(c => c.classList.remove('active'));
+                if (el) el.classList.add('active');
+                $('out-' + tabId).classList.add('active');
+            },
+            analyze: async function() {
+                const text = $('studio-input').value.trim();
+                const fileInput = $('studio-file');
+                
+                if(!text && fileInput.files.length === 0) return alert("Please enter some text or upload a file first.");
+
+                $('studio-empty').classList.add('hidden');
+                document.querySelectorAll('.studio-right .tab-content').forEach(c => c.classList.remove('active'));
+                $('studio-loading').classList.remove('hidden');
+                $('btn-analyze').disabled = true;
+
+                try {
+                    let filePart = null;
+                    if (fileInput.files.length > 0) {
+                        const file = fileInput.files[0];
+                        const base64 = await new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result.split(',')[1]);
+                            reader.onerror = reject;
+                            reader.readAsDataURL(file);
+                        });
+                        filePart = {
+                            inlineData: {
+                                data: base64,
+                                mimeType: file.type
+                            }
+                        };
+                    }
+
+                    const prompt = `Analyze this text and/or file context and return strictly a valid JSON object without markdown wrappers or backticks. Schema:
+{"summary":["point1","point2"],"quiz":[{"q":"q?","opts":["A","B","C","D"],"ans":0}],"flashcards":[{"front":"term","back":"def"}],"eli5":"3 sentences simple.","terms":[{"term":"T","def":"D"}]}
+
+Important: Generate exactly 5 quiz questions.
+
+Text: ${text || "Please analyze the attached document."}`;
+
+                    const parts = [{ text: prompt }];
+                    if (filePart) parts.push(filePart);
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`, {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({
+                            contents: [{ parts: parts }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+                    
+                    if(!res.ok) {
+                        const err = await res.json();
+                        throw new Error(`API call failed: ${err.error?.message || res.statusText}`);
+                    }
+                    const jsonRes = await res.json();
+                    let raw = jsonRes.candidates[0].content.parts[0].text;
+                    raw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    const data = JSON.parse(raw);
+                    
+                    this.renderData(data);
+                    Gamification.addXP(20, "AI Analysis Complete");
+                } catch(e) {
+                    console.error(e);
+                    $('studio-empty').innerHTML = `<h3 style="color:var(--danger)">AI Error</h3><p>${e.message}</p>`;
+                    $('studio-empty').classList.remove('hidden');
+                } finally {
+                    $('studio-loading').classList.add('hidden');
+                    $('btn-analyze').disabled = false;
+                }
+            },
+            renderData: function(data) {
+                $('out-summary').innerHTML = '<ul>' + data.summary.map(s => `<li style="margin-bottom:12px; padding-left:16px; position:relative;"><span style="position:absolute; left:0; color:var(--accent2)">➜</span> ${s}</li>`).join('') + '</ul>';
+                
+                let qHtml = '';
+                data.quiz.forEach((q, i) => {
+                    qHtml += `<div class="quiz-question" data-ans="${q.ans}">
+                        <div style="font-weight:700; font-size:16px; margin-bottom:16px;">${i+1}. ${q.q}</div>
+                        ${q.opts.map((o, idx) => `<button class="quiz-option" onclick="Studio.answerQuiz(this, ${idx})">${o}</button>`).join('')}
+                    </div>`;
+                });
+                $('out-quiz').innerHTML = qHtml;
+
+                let fcHtml = '';
+                data.flashcards.forEach(fc => {
+                    fcHtml += `<div class="flashcard-container"><div class="flashcard" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-face flashcard-front">${fc.front}</div>
+                        <div class="flashcard-face flashcard-back">${fc.back}</div>
+                    </div></div>`;
+                });
+                $('out-flashcards').innerHTML = fcHtml;
+
+                $('out-eli5').innerText = data.eli5;
+
+                let tHtml = '';
+                data.terms.forEach(t => {
+                    tHtml += `<div class="term-item"><div class="term-title">${t.term}</div><div class="text-muted" style="font-size:14px;">${t.def}</div></div>`;
+                });
+                $('out-terms').innerHTML = tHtml;
+
+                // switch to summary
+                Studio.switchTab('summary', document.querySelector('.studio-right .tab'));
+            },
+            answerQuiz: function(btn, idx) {
+                const q = btn.closest('.quiz-question');
+                if(q.querySelector('.correct') || q.querySelector('.wrong')) return; // already answered
+                const ans = parseInt(q.getAttribute('data-ans'));
+                const opts = q.querySelectorAll('.quiz-option');
+                if(idx === ans) {
+                    btn.classList.add('correct');
+                    Gamification.addXP(10, "Correct Answer");
+                } else {
+                    btn.classList.add('wrong');
+                    opts[ans].classList.add('correct');
+                }
+            }
+        };
+
+        // --- Focus Room ---
+        const Focus = {
+            durationMinutes: 25,
+            timeRemaining: 0,
+            timerInt: null,
+            warnings: 0,
+            active: false,
+            goal: "",
+            totalSeconds: 0,
+
+            setDuration: function(val, btn) {
+                document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if(val === 'custom') {
+                    $('custom-minutes').classList.remove('hidden');
+                    this.durationMinutes = parseInt($('custom-minutes').value) || 25;
+                } else {
+                    $('custom-minutes').classList.add('hidden');
+                    this.durationMinutes = val;
+                }
+            },
+            start: function() {
+                if(window.innerWidth <= 768 && !$('mobile-dnd-check').checked) {
+                    $('mobile-dnd-overlay').classList.remove('hidden');
+                    return alert("Please check the Do Not Disturb confirmation to start focus mode on mobile.");
+                }
+
+                if(!$('custom-minutes').classList.contains('hidden')) {
+                    this.durationMinutes = parseInt($('custom-minutes').value) || 25;
+                }
+                this.goal = $('focus-goal').value.trim() || "Deep Work Session";
+                this.totalSeconds = this.durationMinutes * 60;
+                this.timeRemaining = this.totalSeconds;
+                this.warnings = 0;
+                this.active = true;
+
+                $('focus-setup-view').classList.add('hidden');
+                $('focus-active-view').classList.remove('hidden');
+                $('focus-goal-display').innerText = this.goal;
+                $('focus-warning-banner').classList.add('hidden');
+                this.updateDisplay();
+
+                this.timerInt = setInterval(() => {
+                    this.timeRemaining--;
+                    this.updateDisplay();
+                    if(this.timeRemaining <= 0) this.endSession(true);
+                }, 1000);
+
+                // Play sound if selected (simulated with toast for now since URLs aren't provided)
+                const sound = $('focus-sound').value;
+                if(sound !== 'none') Gamification.showToast(`Playing ambient sound: ${sound}`);
+            },
+            updateDisplay: function() {
+                const min = Math.floor(this.timeRemaining / 60).toString().padStart(2, '0');
+                const sec = (this.timeRemaining % 60).toString().padStart(2, '0');
+                $('focus-timer-text').innerText = `${min}:${sec}`;
+
+                const pct = (this.timeRemaining / this.totalSeconds) * 100;
+                const bar = $('focus-slider-bar');
+                const timerText = $('focus-timer-text');
+                bar.style.width = pct + '%';
+                
+                if (pct > 50) {
+                    bar.style.backgroundColor = 'var(--accent)';
+                    bar.style.boxShadow = '0 0 15px var(--accent)';
+                    timerText.style.color = 'var(--accent)';
+                } else if (pct > 25) {
+                    bar.style.backgroundColor = 'var(--warning)';
+                    bar.style.boxShadow = '0 0 15px var(--warning)';
+                    timerText.style.color = 'var(--warning)';
+                } else {
+                    bar.style.backgroundColor = 'var(--danger)';
+                    bar.style.boxShadow = '0 0 15px var(--danger)';
+                    timerText.style.color = 'var(--danger)';
+                }
+            },
+            endSession: function(success) {
+                clearInterval(this.timerInt);
+                this.active = false;
+                $('focus-active-view').classList.add('hidden');
+                $('focus-complete-view').classList.remove('hidden');
+
+                if (success) {
+                    const penalty = this.warnings * 10;
+                    const baseXP = this.durationMinutes >= 45 ? 100 : 75;
+                    const finalXP = Math.max(10, baseXP - penalty);
+                    $('fc-xp').innerText = '+' + finalXP;
+                    $('fc-warns').innerText = this.warnings;
+                    $('fc-time').innerText = this.durationMinutes + 'm';
+                    Gamification.addXP(finalXP, "Focus Session Complete");
+                    STATE.stats.focusSessions++;
+                    Gamification.checkBadges();
+                    Confetti.burst();
+                    Dashboard.completeMission('m2', 30);
+                } else {
+                    $('fc-xp').innerText = '+0';
+                    $('fc-warns').innerText = this.warnings;
+                    $('fc-time').innerText = Math.floor((this.totalSeconds - this.timeRemaining)/60) + 'm';
+                    document.querySelector('.check-anim').innerText = '🛑';
+                    document.querySelector('.check-anim').style.color = 'var(--danger)';
+                    $('focus-complete-view').querySelector('h1').innerText = "Session Aborted";
+                }
+            },
+            reset: function() {
+                $('focus-complete-view').classList.add('hidden');
+                $('focus-setup-view').classList.remove('hidden');
+            }
+        };
+
+        document.addEventListener("visibilitychange", () => {
+            if (Focus.active && document.hidden) {
+                Focus.warnings++;
+                const banner = $('focus-warning-banner');
+                banner.innerText = `⚠️ Focus broken! ${Focus.warnings}/3 warnings before session ends.`;
+                banner.classList.remove('hidden');
+                
+                if (Focus.warnings >= 3) {
+                    Focus.endSession(false);
+                    Gamification.showToast("Focus session failed due to distractions.");
+                }
+            }
+        });
+
+        // --- Community ---
+        const Community = {
+            posts: [
+                { id:1, tag:'general', author:'Priya S', time:'2h ago', text:'Anyone using Anki for revision?', upvotes:8 },
+                { id:2, tag:'general', author:'Rahul M', time:'4h ago', text:'Finally submitted the Maths assignment!', upvotes:3 },
+                { id:3, tag:'doubts', author:'Sneha K', time:'1h ago', text:'Can someone explain Thevenin theorem simply?', upvotes:2 },
+                { id:4, tag:'motivation', author:'Tanvi R', time:'6h ago', text:'Scored 85% in internals. Consistency wins.', upvotes:15 }
+            ],
+            currentTab: 'general',
+            currentTag: 'general',
+
+            switchTab: function(tab, el) {
+                document.querySelectorAll('#page-community .tab').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+                this.currentTab = tab;
+                this.render();
+            },
+            selectTag: function(el, tag) {
+                document.querySelectorAll('#post-tags .tag-btn').forEach(b => b.classList.remove('active'));
+                el.classList.add('active');
+                this.currentTag = tag;
+            },
+            render: function() {
+                const filtered = this.posts.filter(p => p.tag === this.currentTab || this.currentTab === 'general' && p.tag === 'general');
+                const target = this.currentTab === 'general' ? this.posts : this.posts.filter(p => p.tag === this.currentTab);
+                
+                $('community-feed').innerHTML = target.map(p => `
+                    <div class="post-card">
+                        <div class="post-avatar">${p.author === 'Anonymous' ? '?' : p.author.substring(0,2).toUpperCase()}</div>
+                        <div class="post-content-area">
+                            <div class="post-header">
+                                <div>
+                                    <span style="font-weight:700; margin-right:8px;">${p.author}</span>
+                                    <span class="post-meta">${p.time}</span>
+                                </div>
+                                <span style="background:var(--surface2); padding:2px 8px; border-radius:12px; font-size:10px; font-weight:700; color:var(--accent2); text-transform:uppercase;">#${p.tag}</span>
+                            </div>
+                            <div class="post-text">${p.text}</div>
+                            <div class="post-actions">
+                                <button class="action-btn" onclick="Community.upvote(${p.id}, this)">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                                    <span class="count">${p.upvotes}</span>
+                                </button>
+                                <button class="action-btn" onclick="Gamification.showToast('Replies coming soon!')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Reply
+                                </button>
+                                ${this.currentTab === 'doubts' ? `<button class="action-btn" style="margin-left:auto; color:var(--success);" onclick="Gamification.addXP(20, 'Doubt Solved'); this.style.display='none';">✓ Mark Solved (+20 XP)</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                if(target.length === 0) $('community-feed').innerHTML = '<p class="text-muted" style="text-align:center; padding:40px;">No posts in this channel yet.</p>';
+            },
+            createPost: function() {
+                const text = $('post-input').value.trim();
+                if(!text) return;
+                const isAnon = $('post-anon').checked;
+                
+                this.posts.unshift({
+                    id: Date.now(),
+                    tag: this.currentTag,
+                    author: isAnon ? 'Anonymous' : 'Mohit P',
+                    time: 'Just now',
+                    text: text,
+                    upvotes: 0
+                });
+                
+                $('post-input').value = '';
+                Gamification.addXP(10, 'Community Post');
+                Dashboard.completeMission('m3', 20); // Mission 3
+                this.render();
+            },
+            upvote: function(id, btn) {
+                if(btn.classList.contains('upvoted')) return;
+                const p = this.posts.find(x => x.id === id);
+                if(p) {
+                    p.upvotes++;
+                    btn.classList.add('upvoted');
+                    btn.querySelector('.count').innerText = p.upvotes;
+                    Gamification.addXP(5, 'Post Upvoted');
+                    STATE.stats.upvotes++;
+                    Gamification.checkBadges();
+                }
+            }
+        };
+
+        // --- Leaderboard ---
+        const Leaderboard = {
+            render: function() {
+                const all = [...LEADERBOARD_BASE, { name: "Mohit P", xp: STATE.xp, me: true }];
+                all.sort((a,b) => b.xp - a.xp);
+                
+                const myIdx = all.findIndex(x => x.me);
+                const myRank = myIdx + 1;
+                const nextXPInfo = myIdx > 0 ? (all[myIdx-1].xp - STATE.xp + 1) : "MAX RANK";
+
+                $('lb-your-rank').innerText = '#' + myRank;
+                $('lb-your-xp').innerText = STATE.xp;
+                $('lb-next-rank').innerText = nextXPInfo;
+
+                if(myRank === 1) Gamification.awardBadge('topper');
+
+                $('leaderboard-list').innerHTML = all.map((u, i) => {
+                    let r = i + 1;
+                    if(r===1) r = '<span class="medal">🥇</span>';
+                    else if(r===2) r = '<span class="medal">🥈</span>';
+                    else if(r===3) r = '<span class="medal">🥉</span>';
+                    
+                    return `
+                        <div class="lb-row ${u.me ? 'me':''}">
+                            <div class="lb-rank">${r}</div>
+                            <div class="lb-name">${u.name} ${u.me ? '<span style="font-size:10px; background:var(--accent); color:white; padding:2px 6px; border-radius:8px; vertical-align:middle; margin-left:8px;">YOU</span>' : ''}</div>
+                            <div class="lb-xp">${u.xp} XP</div>
+                            <div class="lb-level">${Gamification.getLevelInfo(u.xp).current.name}</div>
+                        </div>
+                    `;
+                }).join('');
+            },
+            renderBadges: function() {
+                $('lb-badge-grid').innerHTML = BADGES_DB.map(b => {
+                    const earned = STATE.badges.includes(b.id);
+                    return `<div class="badge-item ${earned ? 'earned' : ''}" title="${b.desc}">
+                        <div class="badge-icon">${b.icon}</div>
+                        <div class="badge-name">${b.name}</div>
+                    </div>`;
+                }).join('');
+            }
+        };
+
+        // --- Calendar ---
+        const Calendar = {
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear(),
+            
+            render: function() {
+                const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                $('cal-month-year').innerText = `${monthNames[this.currentMonth]} ${this.currentYear}`;
+
+                const firstDay = new Date(this.currentYear, this.currentMonth, 1).getDay();
+                const daysInMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
+                const today = new Date();
+
+                // Generate dots based on tasks and deadlines
+                const deadlinesByDate = {};
+                [...STATE.tasks, ...STATE.calendarDeadlines].forEach(t => {
+                    if(!t.completed && t.due) {
+                        if(!deadlinesByDate[t.due]) deadlinesByDate[t.due] = [];
+                        deadlinesByDate[t.due].push(t);
+                    }
+                });
+
+                let gridHtml = '';
+                // Padding
+                const padDays = firstDay === 0 ? 6 : firstDay - 1;
+                for(let i=0; i<padDays; i++) gridHtml += `<div class="cal-day empty"></div>`;
+
+                for(let d=1; d<=daysInMonth; d++) {
+                    const dateStr = `${this.currentYear}-${String(this.currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                    const isToday = (d === today.getDate() && this.currentMonth === today.getMonth() && this.currentYear === today.getFullYear());
+                    
+                    let dotsHtml = '';
+                    if(deadlinesByDate[dateStr]) {
+                        deadlinesByDate[dateStr].slice(0,3).forEach(task => {
+                            const color = task.priority === 'High' ? 'var(--danger)' : (task.priority === 'Medium' ? 'var(--warning)' : 'var(--success)');
+                            dotsHtml += `<div class="cal-dot" style="background:${color}"></div>`;
+                        });
+                    }
+
+                    gridHtml += `
+                        <div class="cal-day ${isToday ? 'today' : ''}" onclick="Calendar.openPanel('${dateStr}', ${d})">
+                            ${d}
+                            <div class="cal-dots">${dotsHtml}</div>
+                        </div>
+                    `;
+                }
+                $('cal-grid').innerHTML = gridHtml;
+
+                // Upcoming list
+                let upcoming = [...STATE.tasks, ...STATE.calendarDeadlines].filter(t=>!t.completed && t.due >= new Date().toISOString().split('T')[0]).sort((a,b)=>new Date(a.due) - new Date(b.due)).slice(0,5);
+                $('cal-upcoming-list').innerHTML = upcoming.map(t => {
+                    const c = t.priority === 'High' ? 'var(--danger)' : (t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)');
+                    return `<div class="dl-item" style="display:flex; justify-content:space-between; align-items:center; border-left:4px solid ${c}; background:var(--bg);">
+                        <div style="font-weight:600; font-size:14px;">${t.title}</div>
+                        <div class="text-muted" style="font-size:12px;">${formatDateStr(t.due)}</div>
+                    </div>`;
+                }).join('');
+            },
+            openPanel: function(dateStr, dayNum) {
+                $('deadline-panel').classList.add('active');
+                const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                $('panel-date-title').innerText = `${monthNames[this.currentMonth]} ${dayNum}`;
+                $('dl-title').setAttribute('data-target-date', dateStr);
+
+                const allItems = [...STATE.tasks, ...STATE.calendarDeadlines].filter(t => t.due === dateStr && !t.completed);
+                if(allItems.length === 0) {
+                    $('panel-tasks').innerHTML = '<p class="text-muted" style="font-size:14px;">No deadlines on this date.</p>';
+                } else {
+                    $('panel-tasks').innerHTML = allItems.map(t => {
+                        const c = t.priority === 'High' ? 'var(--danger)' : (t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)');
+                        return `<div class="dl-item" style="border-left:4px solid ${c};">
+                            <div style="font-weight:600; font-size:14px;">${t.title}</div>
+                            <div class="text-muted" style="font-size:12px;">${t.subject}</div>
+                        </div>`;
+                    }).join('');
+                }
+            },
+            addDeadline: function() {
+                const title = $('dl-title').value.trim();
+                const subject = $('dl-subject').value;
+                const priority = $('dl-priority').value;
+                const dateStr = $('dl-title').getAttribute('data-target-date');
+                
+                if(!title) return;
+                
+                STATE.tasks.push({ id: Date.now(), title, subject, priority, due: dateStr, notes: "", completed: false });
+                $('dl-title').value = '';
+                Gamification.showToast("Added to Calendar & To-Do List!");
+                Storage.markUnsaved();
+                this.render();
+                Todo.render();
+            }
+        };
+
+        // --- Initialization ---
+        window.onload = () => {
+            Storage.load();
+            Todo.render();
+            Classes.render();
+            QuizRoom.init();
+            Community.render();
+            Leaderboard.render();
+            Calendar.render();
+            Gamification.updateGlobalUI();
+            
+            // Auto save loop
+            setInterval(() => {
+                if($('save-dot') && $('save-dot').classList.contains('unsaved')) {
+                    Storage.save();
+                }
+            }, 30000);
+        };
+    </script>
+</body>
+</html>
